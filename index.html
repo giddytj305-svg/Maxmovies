@@ -1,44 +1,155 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>MaxMovies — Movies, Series, Live TV & More</title>
-<meta name="description" content="MaxMovies by Max: browse movies and series, then watch in the Android app.">
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef3ff}
-header{position:sticky;top:0;background:rgba(7,11,24,.92);backdrop-filter:blur(8px);padding:14px 18px;display:flex;gap:14px;align-items:center;z-index:5;border-bottom:1px solid #1b2a4a}
-.logo{font-weight:900;font-size:22px}.logo span{color:#2f7cff}
-header a{color:#cfe0ff;text-decoration:none;font-weight:700;margin-left:auto}
-.btn{background:#2f7cff;color:#fff!important;padding:10px 16px;border-radius:999px}
-.hero{padding:44px 18px 10px;max-width:1100px;margin:auto}
-.hero h1{font-size:clamp(28px,6vw,48px);margin:0 0 10px}.hero p{color:#a9bcd6;max-width:640px;line-height:1.55}
-.search{display:flex;gap:10px;max-width:640px;margin:22px 0}
-.search input{flex:1;padding:14px 16px;border-radius:999px;border:1px solid #24365e;background:#0d1730;color:#fff;font-size:16px}
-.search button{padding:14px 22px;border:0;border-radius:999px;background:#2f7cff;color:#fff;font-weight:800;cursor:pointer}
-main{max-width:1100px;margin:auto;padding:10px 18px 50px}
-h2{margin:26px 0 14px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:14px}
-.card{background:#0d1730;border:1px solid #1b2a4a;border-radius:14px;overflow:hidden;text-decoration:none;color:#eef3ff}
-.card img{width:100%;aspect-ratio:2/3;object-fit:cover;display:block;background:#132242}
-.card div{padding:10px}.card b{display:block;font-size:14px;line-height:1.3}.card small{color:#8fa6c9}
-.note{color:#a9bcd6}.err{color:#ff9a9a}
-footer{padding:24px 18px;border-top:1px solid #1b2a4a;color:#8fa6c9;text-align:center}
-</style></head><body>
-<header><div class="logo">Max<span>Movies</span></div><a href="/download" class="btn">Get the app</a></header>
-<section class="hero"><h1>Movies, series & more.</h1>
-<p>Browse the catalogue here, then watch and download inside the MaxMovies Android app — playback runs phone-direct in the app for the best quality.</p>
-<form class="search" id="f"><input id="q" placeholder="Search movies & series…" autocomplete="off"><button>Search</button></form>
-</section>
-<main><h2 id="h">Trending now</h2><p class="note" id="status">Loading…</p><div class="grid" id="grid"></div></main>
-<footer>MaxMovies • Developed by Max • <a href="/download" style="color:#2f7cff">Download the app</a></footer>
-<script>
-const grid=document.getElementById('grid'),statusEl=document.getElementById('status'),h=document.getElementById('h');
-const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function render(items){grid.innerHTML=items.map(t=>`<a class="card" href="/title/${encodeURIComponent(t.id)}">
-<img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">
-<div><b>${esc(t.title)}</b><small>${esc(t.year)}${t.rating?' • ★ '+esc(t.rating):''}</small></div></a>`).join('');
-statusEl.textContent=items.length?'Tap a title to open it in the app.':'Nothing found — try another search.';}
-async function load(url,label){h.textContent=label;statusEl.textContent='Loading…';grid.innerHTML='';
-try{const r=await fetch(url);const j=await r.json();if(!j.success)throw new Error(j.error||'Failed');render(j.data.items||[]);}
-catch(e){statusEl.innerHTML='<span class="err">Could not load right now. Please try again shortly.</span>';}}
-document.getElementById('f').onsubmit=e=>{e.preventDefault();const q=document.getElementById('q').value.trim();
-if(q)load('/api/search?q='+encodeURIComponent(q),'Results for “'+q+'”');};
-load('/api/trending','Trending now');
-</script></body></html>
+<title>MaxMovies — Movies, Series, Live TV, Sports & Music</title>
+<meta name="description" content="MaxMovies by Max: movies, series, short drama, live TV, sports and music in one fast Android app. Download the official APK and get updates directly here.">
+<meta property="og:title" content="MaxMovies">
+<meta property="og:description" content="Movies, series, live TV, sports and music — one fast Android app by Max.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230a1734'/%3E%3Cpath d='M7 39V11l11 14L29 11v28h-8V25l-3 4-3-4v14z' fill='%232f7cff'/%3E%3Cpath d='M30 5 19 27h6l-3 16L35 19h-7z' fill='%239fdcff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+<header class="site"><div class="wrap nav">
+  <a class="brand" href="/"><span class="logo"><svg width="27" height="27" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40V10l13 16L31 10v30h-9V24l-4 5-4-5v16z" fill="#2f7cff"/><path d="M31 4 19 27h7l-4 17L36 19h-8z" fill="#9fdcff"/></svg></span><span>MAX<em>MOVIES</em><small>Stream · Download · Enjoy</small></span></a>
+  <nav><a href="#features">Features</a><a href="#catalogue">Catalogue</a><a href="#screenshots">Screenshots</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="#download" style="margin-left:auto">Get the app</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Official MaxMovies website · by Max</span>
+      <h1>Watch Movies, Series, Live TV <span class="blue">&amp; Sports.</span></h1>
+      <p class="lead">One fast Android app for movies, series, short drama, live TV, sports and music — with downloads, subtitles and a clean dark interface built for your phone.</p>
+      <div class="hero-cta">
+        <a class="btn ghost" href="#catalogue">Browse the catalogue</a>
+        <a class="btn ghost" href="#features">See features</a>
+      </div>
+      <div class="trust"><span>Direct APK, no unzip</span><span>Signed release</span><span>Checksum published</span><span>No fake download buttons</span></div>
+
+      <div class="update-card" id="download">
+        <h2>Download / update MaxMovies</h2>
+        <p class="update-status" data-update-status>Checking for the latest official release…</p>
+        <div class="meta">
+          <div><small>Latest version</small><b data-update-version>—</b></div>
+          <div><small>APK size</small><b data-update-size>—</b></div>
+          <div><small>Requires</small><b data-update-android>Android 7.0+</b></div>
+        </div>
+        <div class="sha" title="SHA-256 checksum of the official APK">SHA-256 · <span data-update-sha>—</span></div>
+        <ul class="changelog" data-update-notes></ul>
+        <p style="margin:18px 0 0"><a class="btn disabled" data-apk-btn aria-disabled="true" href="#download">Checking latest release…</a></p>
+        <p class="note" style="font-size:13px;margin:12px 0 0">Already have MaxMovies? Installing the newest APK over your current app keeps your account, My List and downloads. This card updates itself whenever a new version is released.</p>
+      </div>
+    </div>
+
+    <div class="phone-stage" aria-label="MaxMovies app preview">
+      <div class="float one">Live TV &amp; Sports<small>Channels, matches &amp; scores</small></div>
+      <div class="phone"><div class="screen">
+        <div class="top"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40V10l13 16L31 10v30h-9V24l-4 5-4-5v16z" fill="#2f7cff"/><path d="M31 4 19 27h7l-4 17L36 19h-8z" fill="#9fdcff"/></svg>MAX<em>MOVIES</em><span class="pill">M</span></div>
+        <div class="banner">Stream · Download · Enjoy</div>
+        <div class="featured"><img data-poster alt=""><div class="cap" data-featured-title>Featured today</div></div>
+        <div class="rail-title">Trending now</div>
+        <div class="rail"><img data-poster alt=""><img data-poster alt=""><img data-poster alt=""></div>
+        <div class="tabbar"><span><b>Home</b></span><span>Live TV</span><span>Drama</span><span>Sports</span><span>Music</span><span>Downloads</span></div>
+      </div></div>
+      <div class="float two">Downloads &amp; subtitles<small>Watch offline, your way</small></div>
+    </div>
+  </section>
+
+  <section class="block" id="catalogue">
+    <div class="kicker">Catalogue</div>
+    <h2 class="title" id="catalogue-title">Trending now</h2>
+    <p class="sub">Browse and search here, then open any title straight in the app. Shared MaxMovies links open the exact movie, series or drama.</p>
+    <form class="search" id="search-form"><input id="q" placeholder="Search movies &amp; series…" autocomplete="off" aria-label="Search movies and series"><button class="btn" type="submit">Search</button></form>
+    <p class="note" id="status">Loading…</p>
+    <div class="posters" id="grid"></div>
+  </section>
+
+  <section class="block" id="features">
+    <div class="kicker">Features</div>
+    <h2 class="title">Everything in one app</h2>
+    <p class="sub">Built phone-first: fast on modern Android phones and tablets, with the same dark blue MaxMovies look everywhere.</p>
+    <div class="grid">
+      <div class="feature"><div class="ic">🎬</div><h3>Movies &amp; Series</h3><p>Trending rails, search, seasons and episodes, trailers, My List and Continue Watching.</p></div>
+      <div class="feature"><div class="ic">📺</div><h3>Live TV</h3><p>Live channels with a clean guide and quick channel switching.</p></div>
+      <div class="feature"><div class="ic">🎭</div><h3>Short Drama</h3><p>Bite-size drama series with episode navigation made for phones.</p></div>
+      <div class="feature"><div class="ic">⚽</div><h3>Sports</h3><p>Fixtures, live scores, standings and match information.</p></div>
+      <div class="feature"><div class="ic">🎵</div><h3>Music</h3><p>Listen inside the same app — no switching between five different apps.</p></div>
+      <div class="feature"><div class="ic">⬇</div><h3>Downloads &amp; Subtitles</h3><p>Download for offline viewing and pick subtitle tracks when available.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="screenshots">
+    <div class="kicker">Screenshots</div>
+    <h2 class="title">Made for your phone</h2>
+    <p class="sub">The same interface you get in the app: dark navy, blue accents, big posters, simple bottom navigation.</p>
+    <div class="shots">
+      <div class="shot"><div class="phone"><div class="screen">
+        <div class="top">MAX<em>MOVIES</em><span class="pill">M</span></div>
+        <div class="featured"><img data-poster alt=""><div class="cap">Featured</div></div>
+        <div class="rail-title">Trending now</div>
+        <div class="rail"><img data-poster alt=""><img data-poster alt=""><img data-poster alt=""></div>
+        <div class="tabbar"><span><b>Home</b></span><span>Live TV</span><span>Drama</span><span>Sports</span><span>Music</span><span>Downloads</span></div>
+      </div></div><p>Home</p></div>
+      <div class="shot"><div class="phone"><div class="screen"><div class="mini">
+        <h4>Continue Watching</h4>
+        <div class="row"><img data-poster alt=""><span>Your series<small style="display:block;color:var(--dim)">S1 · E1</small><span class="bar"><i></i></span></span></div>
+        <div class="row"><img data-poster alt=""><span>Your movie<small style="display:block;color:var(--dim)">Resume anytime</small><span class="bar"><i style="width:38%"></i></span></span></div>
+        <h4 style="margin-top:20px">My List</h4>
+        <div class="rail" style="padding:0"><img data-poster alt=""><img data-poster alt=""><img data-poster alt=""></div>
+      </div><div class="tabbar"><span><b>Home</b></span><span>Live TV</span><span>Drama</span><span>Sports</span><span>Music</span><span>Downloads</span></div></div></div><p>Continue Watching &amp; My List</p></div>
+      <div class="shot"><div class="phone"><div class="screen"><div class="mini">
+        <h4>Downloads</h4>
+        <div class="row"><img data-poster alt=""><span>Downloaded movie<small style="display:block;color:var(--green)">Ready offline</small></span></div>
+        <div class="row"><img data-poster alt=""><span>Downloaded episode<small style="display:block;color:var(--green)">Ready offline</small></span></div>
+        <h4 style="margin-top:20px">Subtitles</h4>
+        <div class="row"><span>English · available tracks in player</span></div>
+      </div><div class="tabbar"><span>Home</span><span>Live TV</span><span>Drama</span><span>Sports</span><span>Music</span><span><b>Downloads</b></span></div></div></div><p>Downloads &amp; subtitles</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <div class="kicker">Updates</div>
+    <h2 class="title">Always the latest version, right here</h2>
+    <p class="sub">When a new MaxMovies version is released, this website reads the official release manifest and shows the new version, size, checksum and changelog automatically.</p>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Tap download</h3><p>One direct APK button above — a ready-to-install file, never a zip you must extract.</p></div>
+      <div class="step"><div class="n">2</div><h3>Install over the old app</h3><p>Android keeps your account, My List, history and downloads when the signature matches.</p></div>
+      <div class="step"><div class="n">3</div><h3>Verify if you like</h3><p>Compare the SHA-256 checksum shown here with the downloaded file to confirm it is the official release.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="faq">
+    <div class="kicker">FAQ</div>
+    <h2 class="title">Questions, answered honestly</h2>
+    <p class="sub"></p>
+    <details><summary>Is MaxMovies free to download?</summary><p>Yes — the official APK is downloaded directly from this website. There are no fake download buttons, popups or paid “unlock” steps here.</p></details>
+    <details><summary>Why is it not on the Play Store?</summary><p>MaxMovies is distributed directly by its developer, Max, through this website and official GitHub releases. That is why Android may ask you to allow installs from your browser the first time.</p></details>
+    <details><summary>How do I update?</summary><p>Come back to this page: the download card always shows the latest released version. Download the APK and install it over your current app — your data is kept.</p></details>
+    <details><summary>Which phones are supported?</summary><p>Modern Android phones (Android 7.0+, arm64) and tablets. The interface adapts to larger screens.</p></details>
+    <details><summary>How do I know the file is genuine?</summary><p>Only download from this page. Each release publishes its SHA-256 checksum above, and updates must carry the same developer signature as your installed app or Android will refuse them.</p></details>
+    <details><summary>Where do shared links go?</summary><p>MaxMovies share links open the exact title in the app if it is installed, or bring you here to get the app first.</p></details>
+  </section>
+
+  <section class="block">
+    <div class="dev">
+      <div class="avatar">M</div>
+      <div>
+        <h3>Developed by Max</h3>
+        <p>MaxMovies is built and maintained by Max, a Kenyan developer. Support and problem reports are handled inside the app under Settings → Support.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site"><div class="wrap foot">
+  <span>© <span data-year></span> MaxMovies · Developed by Max</span>
+  <nav><a href="/download">Download</a><a href="/privacy">Privacy Policy</a><a href="/terms">Terms of Use</a><a href="#faq">FAQ</a></nav>
+</div></footer>
+<script src="/assets/site.js"></script>
+</body>
+</html>

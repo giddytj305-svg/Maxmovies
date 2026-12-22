@@ -1,8 +1,1 @@
-{"rewrites":[
- {"source":"/title/:id","destination":"/share.html?type=title&id=:id"},
- {"source":"/drama/:id","destination":"/share.html?type=drama&id=:id"},
- {"source":"/download","destination":"/download.html"}
-],"headers":[{"source":"/(.*)","headers":[
- {"key":"X-Content-Type-Options","value":"nosniff"},
- {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}
-]}]}
+{"headers":[{"headers":[{"key":"X-Content-Type-Options","value":"nosniff"},{"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"}],"source":"/(.*)"}],"rewrites":[{"destination":"/share.html?type=title&id=:id","source":"/title/:id"},{"destination":"/share.html?type=drama&id=:id","source":"/drama/:id"},{"destination":"/download.html","source":"/download"},{"destination":"/privacy.html","source":"/privacy"},{"destination":"/terms.html","source":"/terms"}]}
