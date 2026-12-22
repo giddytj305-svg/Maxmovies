@@ -121,6 +121,18 @@
       <div class="step"><div class="n">2</div><h3>Install over the old app</h3><p>Android keeps your account, My List, history and downloads when the signature matches.</p></div>
       <div class="step"><div class="n">3</div><h3>Verify if you like</h3><p>Compare the SHA-256 checksum shown here with the downloaded file to confirm it is the official release.</p></div>
     </div>
+      <div class="protect" id="play-protect">
+        <div class="warn">Google Play Protect warning?</div>
+        <h3>“Play Protect hasn’t seen an app from this developer before”</h3>
+        <p>This can appear because MaxMovies is installed directly from this official website instead of the Play Store, so Google does not know the developer yet. It does not automatically mean the official file is unsafe — but only continue if every check below matches.</p>
+        <ol>
+          <li><b>Download only from here:</b> use the single APK button on <b>maxmovies-254.vercel.app</b> (it links to the official MaxMovies release). Do not install copies sent through random sites, chats or file-sharing pages.</li>
+          <li><b>Check the release:</b> the version and SHA-256 checksum on this page must match the latest official release shown above.</li>
+          <li>Open the APK. If Play Protect shows the unknown-developer warning, tap <b>Install anyway</b>, then <b>Install</b>.</li>
+          <li>Updating? Install over your current MaxMovies. Android keeps your data and refuses updates with a different developer signature.</li>
+        </ol>
+        <p class="never">Never turn Play Protect off globally to install MaxMovies. If the file came from anywhere else, delete it and download again from this page.</p>
+      </div>
   </section>
 
   <section class="block" id="faq">
@@ -129,6 +141,7 @@
     <p class="sub"></p>
     <details><summary>Is MaxMovies free to download?</summary><p>Yes — the official APK is downloaded directly from this website. There are no fake download buttons, popups or paid “unlock” steps here.</p></details>
     <details><summary>Why is it not on the Play Store?</summary><p>MaxMovies is distributed directly by its developer, Max, through this website and official GitHub releases. That is why Android may ask you to allow installs from your browser the first time.</p></details>
+    <details><summary>Play Protect says it hasn’t seen this developer — what do I do?</summary><p>Only continue for the APK downloaded from this official page, after checking the version and SHA-256 checksum above. Then tap <b>Install anyway</b>. Never disable Play Protect globally. <a href="#play-protect">See the install guide</a>.</p></details>
     <details><summary>How do I update?</summary><p>Come back to this page: the download card always shows the latest released version. Download the APK and install it over your current app — your data is kept.</p></details>
     <details><summary>Which phones are supported?</summary><p>Modern Android phones (Android 7.0+, arm64) and tablets. The interface adapts to larger screens.</p></details>
     <details><summary>How do I know the file is genuine?</summary><p>Only download from this page. Each release publishes its SHA-256 checksum above, and updates must carry the same developer signature as your installed app or Android will refuse them.</p></details>
