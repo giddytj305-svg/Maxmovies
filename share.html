@@ -1,0 +1,32 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Watch on MaxMovies</title>
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef3ff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+.box{max-width:440px;width:100%;text-align:center;background:#0d1730;border:1px solid #1b2a4a;border-radius:20px;padding:28px}
+.logo{font-weight:900;font-size:26px}.logo span{color:#2f7cff}
+img{width:150px;aspect-ratio:2/3;object-fit:cover;border-radius:14px;margin:18px auto 6px;display:none}
+h1{font-size:22px;margin:12px 0 6px}p{color:#a9bcd6;line-height:1.55}
+.btn{display:block;background:#2f7cff;color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:999px;margin-top:14px}
+.btn2{display:block;color:#cfe0ff;text-decoration:none;font-weight:700;padding:12px;border:1px solid #24365e;border-radius:999px;margin-top:10px}
+</style></head><body><div class="box">
+<div class="logo">Max<span>Movies</span></div>
+<img id="cover" alt=""><h1 id="title">Opening MaxMovies…</h1>
+<p id="msg">If the app doesn’t open automatically, tap below.</p>
+<a class="btn" id="open" href="#">Open in MaxMovies app</a>
+<a class="btn2" href="/download">Don’t have the app? Get it</a>
+<a class="btn2" href="/">Browse MaxMovies</a>
+</div><script>
+const p=new URLSearchParams(location.search);
+const type=p.get('type')==='drama'?'drama':'title';
+const id=(p.get('id')||'').slice(0,60);
+const deep='maxmovies://'+type+'/'+encodeURIComponent(id);
+document.getElementById('open').href=deep;
+if(type==='title'&&id){fetch('/api/detail?id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
+ const t=j?.data?.item; if(t){document.getElementById('title').textContent=t.title;
+ document.title=t.title+' — MaxMovies';
+ if(t.cover){const im=document.getElementById('cover');im.src=t.cover;im.style.display='block';}
+ document.getElementById('msg').textContent='Watch '+(t.isSeries?'this series':'this movie')+' in the MaxMovies app.';}
+}).catch(()=>{});}
+// Try to open the app once; if not installed the page stays as fallback.
+if(id&&/Android/i.test(navigator.userAgent)){setTimeout(()=>{location.href=deep;},600);}
+</script></body></html>
