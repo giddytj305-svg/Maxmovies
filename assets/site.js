@@ -63,7 +63,7 @@ function posterCard(t, comingSoon) {
   const badge = comingSoon && t.appointmentDate ? fmtDate(t.appointmentDate)
     : (t.rating ? '★ ' + t.rating : '');
   const meta = [t.year, t.isSeries ? 'Series' : 'Movie'].filter(Boolean).join(' • ');
-  return `<a class="poster" href="/title/${encodeURIComponent(t.id)}" aria-label="${esc(t.title)}">
+  return `<a class="poster" href="/title/${encodeURIComponent(t.id)}${comingSoon && t.appointmentDate ? '?soon=' + encodeURIComponent(t.appointmentDate.slice(0,10)) : ''}" aria-label="${esc(t.title)}">
     <span class="poster-img"><img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">${badge ? `<span class="badge${comingSoon ? ' soon' : ''}">${esc(badge)}</span>` : ''}</span>
     <span class="poster-txt"><b>${esc(t.title)}</b><small>${esc(meta)}</small></span></a>`;
 }
