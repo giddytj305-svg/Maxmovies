@@ -1,15 +1,19 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Watch on MaxMovies</title>
-<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b18;color:#eef3ff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:20px}
-.box{max-width:440px;width:100%;text-align:center;background:#0d1730;border:1px solid #1b2a4a;border-radius:20px;padding:28px}
-.logo{font-weight:900;font-size:26px}.logo span{color:#2f7cff}
-img{width:150px;aspect-ratio:2/3;object-fit:cover;border-radius:14px;margin:18px auto 6px;display:none}
-h1{font-size:22px;margin:12px 0 6px}p{color:#a9bcd6;line-height:1.55}
-.btn{display:block;background:#2f7cff;color:#fff;text-decoration:none;font-weight:800;padding:14px;border-radius:999px;margin-top:14px}
-.btn2{display:block;color:#cfe0ff;text-decoration:none;font-weight:700;padding:12px;border:1px solid #24365e;border-radius:999px;margin-top:10px}
+<meta name="theme-color" content="#070b18">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230a1734'/%3E%3Cpath d='M7 39V11l11 14L29 11v28h-8V25l-3 4-3-4v14z' fill='%232f7cff'/%3E%3Cpath d='M30 5 19 27h6l-3 16L35 19h-7z' fill='%239fdcff'/%3E%3C/svg%3E">
+<style>*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:radial-gradient(700px 420px at 85% -10%,#12295c 0,transparent 60%),#070b18;color:#eef3ff;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:18px}
+.box{max-width:400px;width:100%;text-align:center;background:#0d1730;border:1px solid #24365e;border-radius:20px;padding:24px;box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.brand{display:flex;align-items:center;justify-content:center;gap:9px;font-weight:900;font-size:19px;letter-spacing:.4px}
+.brand em{font-style:normal;color:#2f7cff}
+.logo{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#10234d,#0a1734);border:1px solid #24365e}
+img{width:138px;aspect-ratio:2/3;object-fit:cover;border-radius:14px;margin:18px auto 4px;display:none}
+h1{font-size:21px;margin:12px 0 6px}p{color:#a9bcd6;line-height:1.55;font-size:14.5px;margin:0}
+.btn{display:block;background:linear-gradient(180deg,#3b87ff,#1f63d8);color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:13px;border-radius:999px;margin-top:16px}
+.btn2{display:block;color:#cfe0ff;text-decoration:none;font-weight:600;font-size:14.5px;padding:11px;border:1px solid #24365e;border-radius:999px;margin-top:9px}
 </style></head><body><div class="box">
-<div class="logo">Max<span>Movies</span></div>
+<div class="brand"><span class="logo"><svg width="21" height="21" viewBox="0 0 48 48" aria-hidden="true"><path d="M5 40V10l13 16L31 10v30h-9V24l-4 5-4-5v16z" fill="#2f7cff"/><path d="M31 4 19 27h7l-4 17L36 19h-8z" fill="#9fdcff"/></svg></span><span>MAX<em>MOVIES</em></span></div>
 <img id="cover" alt=""><h1 id="title">Opening MaxMovies…</h1>
 <p id="msg">If the app doesn’t open automatically, tap below.</p>
 <a class="btn" id="open" href="#">Open in MaxMovies app</a>

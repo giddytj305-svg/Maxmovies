@@ -45,7 +45,7 @@ async function loadUpdate() {
     btn.href = url;
     btn.classList.remove('disabled');
     btn.removeAttribute('aria-disabled');
-    btn.innerHTML = '⬇&nbsp; Download MaxMovies' + (version ? ' v' + esc(version) : '') + ' APK';
+    btn.innerHTML = '↓&nbsp; Download MaxMovies' + (version ? ' v' + esc(version) : '') + ' APK';
   } catch {
     set('[data-update-status]', 'The public APK link is being pinned to the signed release. Check back shortly — this page updates itself when it is published.');
     btn.textContent = 'APK download coming shortly';
@@ -66,17 +66,56 @@ async function loadCatalogue(url, label) {
       <img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">
       <div><b>${esc(t.title)}</b><small>${esc(t.year)}${t.rating ? ' • ★ ' + esc(t.rating) : ''}</small></div></a>`).join('');
     status.textContent = items.length ? 'Tap a title to open it in the app.' : 'Nothing found — try another search.';
-    // Fill the phone previews with real catalogue posters.
-    const covers = items.map(t => t.cover).filter(Boolean);
-    $$('[data-poster]').forEach((img, i) => { if (covers[i % covers.length]) img.src = covers[i % covers.length]; });
-    const feat = $('[data-featured-title]');
-    if (feat && items[0]) feat.innerHTML = esc(items[0].title) + '<small>' + esc(items[0].year) + (items[0].rating ? ' • ★ ' + esc(items[0].rating) : '') + '</small>';
   } catch {
     status.innerHTML = '<span class="err">Could not load the catalogue right now. Please try again shortly.</span>';
   }
 }
+
+// Real APK download count from the official GitHub releases (sum of .apk
+// asset download_count across releases). Hidden if the API is unreachable —
+// never a fake number.
+async function loadDownloadCount() {
+  const els = $$('[data-download-count]');
+  if (!els.length) return;
+  try {
+    const r = await fetch('https://api.github.com/repos/giddytj305-svg/maxmovies-releases/releases?per_page=100');
+    if (!r.ok) throw new Error('github ' + r.status);
+    const releases = await r.json();
+    if (!Array.isArray(releases)) throw new Error('unexpected');
+    let total = 0;
+    for (const rel of releases) for (const a of (rel.assets || []))
+      if (/\.apk$/i.test(a.name || '')) total += Number(a.download_count) || 0;
+    els.forEach(el => el.textContent = total.toLocaleString('en-US'));
+  } catch {
+    els.forEach(el => { const box = el.closest('[data-download-count-box]'); if (box) box.style.display = 'none'; });
+  }
+}
+
+// Cleaned app screenshots ship as base64 text assets (same pattern as the
+// install-guide video); decode lazily into blob URLs when near the viewport.
+function loadShots() {
+  const imgs = $$('img[data-shot]');
+  if (!imgs.length) return;
+  const load = img => {
+    fetch(img.dataset.shot).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(t => {
+        const bin = atob(t.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        img.src = URL.createObjectURL(new Blob([bytes], { type: 'image/jpeg' }));
+      }).catch(() => {});
+  };
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting) { io.unobserve(e.target); load(e.target); }
+    }), { rootMargin: '300px' });
+    imgs.forEach(img => io.observe(img));
+  } else imgs.forEach(load);
+}
+
 document.addEventListener('DOMContentLoaded', () => {
   loadUpdate();
+  loadDownloadCount();
+  loadShots();
   const form = $('#search-form');
   if (form) {
     loadCatalogue('/api/trending', 'Trending now');
