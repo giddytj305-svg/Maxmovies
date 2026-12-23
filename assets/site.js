@@ -198,7 +198,7 @@ function initInstallVideo() {
   if (!b || !v) return;
   b.addEventListener('click', () => {
     b.disabled = true; b.textContent = 'Loading video…';
-    fetch('/assets/install-guide.mp4.b64').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+    fetch('/assets/install-guide.mp4.b64?v=20261223d').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
       .then(t => {
         const bin = atob(t.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
