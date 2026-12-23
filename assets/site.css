@@ -49,6 +49,10 @@ h1{font-size:clamp(30px,4.4vw,44px);line-height:1.12;letter-spacing:-.5px;margin
 .changelog{margin:12px 0 0;padding-left:18px;color:var(--dim);font-size:14px}
 .changelog li{margin:3px 0}
 .update-card .btn,.card .btn{margin-top:16px;padding:12px 22px;font-size:15px}
+.apk-btn{width:auto!important;max-width:100%;padding:9px 16px!important;font-size:13.5px!important;white-space:nowrap}
+.install-video.compact{max-width:250px;margin:12px 0 0}
+.install-video.compact video{max-height:400px}
+.video-label{margin:16px 0 0;font-size:13px;font-weight:800;color:var(--amber);letter-spacing:.4px;text-transform:uppercase}
 .phone-stage{position:relative;display:flex;justify-content:center}
 .phone{width:min(300px,78vw);aspect-ratio:540/1114;background:#04070f;border:1px solid var(--line2);border-radius:34px;padding:9px;box-shadow:0 30px 60px rgba(0,0,0,.5),0 0 0 6px rgba(16,29,58,.55)}
 .phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:26px;background:var(--card)}
@@ -133,7 +137,8 @@ footer.site{border-top:1px solid var(--line);margin-top:20px;background:rgba(10,
   .hero-cta .btn{flex:1;padding:11px 10px;font-size:14px;white-space:nowrap}
   .meta{grid-template-columns:1fr 1fr}
   .update-card,.card{padding:16px}
-  .update-card .btn,.card .btn{width:100%}
+  .update-card .btn,.card .btn{width:auto}
+  .apk-btn{padding:9px 15px!important;font-size:13px!important}
   .grid,.steps{grid-template-columns:1fr}
   .feature,.step{padding:14px}
   section.block{padding-top:32px}

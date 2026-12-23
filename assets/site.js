@@ -35,7 +35,7 @@ async function loadUpdate() {
     const version = String(m.version || '').replace(/^v/i, '');
     set('[data-update-version]', version ? 'v' + version : 'Latest');
     set('[data-update-size]', fmtSize(m.size ?? m.apkSize ?? m.fileSize ?? m.sizeBytes));
-    set('[data-update-android]', m.minAndroid || 'Android 7.0+');
+    set('[data-update-android]', '64-bit Android 7+');
     const sha = String(m.sha256 || '').trim();
     set('[data-update-sha]', /^[a-f0-9]{64}$/i.test(sha) ? sha : 'Published with the release');
     const notes = Array.isArray(m.notes) ? m.notes : (m.changelog ? String(m.changelog).split('\n') : []);
@@ -45,7 +45,7 @@ async function loadUpdate() {
     btn.href = url;
     btn.classList.remove('disabled');
     btn.removeAttribute('aria-disabled');
-    btn.innerHTML = '↓&nbsp; Download MaxMovies' + (version ? ' v' + esc(version) : '') + ' APK';
+    btn.innerHTML = '↓&nbsp; Download' + (version ? ' v' + esc(version) : '') + ' APK';
   } catch {
     set('[data-update-status]', 'The public APK link is being pinned to the signed release. Check back shortly — this page updates itself when it is published.');
     btn.textContent = 'APK download coming shortly';
@@ -112,7 +112,22 @@ function loadShots() {
   } else imgs.forEach(load);
 }
 
+function initInstallVideo() {
+  const b = $('#installGuidePlay'), v = $('#installGuideVideo');
+  if (!b || !v) return;
+  b.addEventListener('click', () => {
+    b.disabled = true; b.textContent = 'Loading video…';
+    fetch('/assets/install-guide.mp4.b64').then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(t => {
+        const bin = atob(t.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        v.src = URL.createObjectURL(new Blob([bytes], { type: 'video/mp4' }));
+        b.remove(); return v.play();
+      }).catch(() => { b.disabled = false; b.textContent = 'Video could not load — follow the steps below'; });
+  });
+}
 document.addEventListener('DOMContentLoaded', () => {
+  initInstallVideo();
   loadUpdate();
   loadDownloadCount();
   loadShots();
