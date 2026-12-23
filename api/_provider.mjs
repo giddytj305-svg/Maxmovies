@@ -147,7 +147,7 @@ function parseHome(data) {
   for (const item of Array.isArray(data?.operatingList) ? data.operatingList : []) {
     if (!item || typeof item !== 'object') continue;
     const type = text(item.type).toUpperCase();
-    if (type === 'BANNER') { hero.push(...directTitles(item.banner?.items).filter(t => !/premium|download|vip/i.test(t.title))); continue; }
+    if (type === 'BANNER') { hero.push(...directTitles(item.banner?.items).filter(t => t.cover && t.id.length > 5 && !/premium|download|vip|sale/i.test(t.title))); continue; }
     if (type === 'SPORT_LIVE' || type === 'FILTER') continue;
     const items = directTitles(item.subjects);
     if (items.length >= (type === 'APPOINTMENT_LIST' ? 1 : 2))
