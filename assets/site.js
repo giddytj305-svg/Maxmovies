@@ -244,7 +244,33 @@ function initInstallVideo() {
       }).catch(() => { b.disabled = false; b.textContent = 'Video could not load — follow the steps below'; });
   });
 }
+
+// Subtle Christmas UI, 22–26 December only in Africa/Nairobi. Outside those
+// dates nothing is inserted, so the site returns to normal automatically.
+function initChristmas() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Nairobi', month: 'numeric', day: 'numeric'
+    }).formatToParts(new Date());
+    const month = Number(parts.find(p => p.type === 'month')?.value);
+    const day = Number(parts.find(p => p.type === 'day')?.value);
+    if (month !== 12 || day < 22 || day > 26) return;
+    const header = document.querySelector('header.site');
+    if (!header || document.querySelector('.xmas-banner')) return;
+    const garland = document.createElement('div');
+    garland.className = 'xmas-garland';
+    garland.setAttribute('aria-hidden', 'true');
+    garland.innerHTML = '<i></i>'.repeat(28);
+    header.prepend(garland);
+    const banner = document.createElement('div');
+    banner.className = 'xmas-banner';
+    banner.innerHTML = `<div class="wrap"><svg class="xmas-tree" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1 19 11h-4l6 8H3l6-8H5Z" fill="#22c55e"/><rect x="10.5" y="19" width="3" height="5" rx="1" fill="#92400e"/><circle cx="12" cy="8" r="1.5" fill="#facc15"/><circle cx="9" cy="14" r="1.3" fill="#ef4444"/><circle cx="15" cy="15" r="1.3" fill="#38bdf8"/></svg><b>Merry Christmas from MaxMovies</b><span>· Home of pure entertainment</span></div>`;
+    header.after(banner);
+  } catch { /* Seasonal accent is optional; never block the page. */ }
+}
+
 document.addEventListener('DOMContentLoaded', () => {
+  initChristmas();
   initInstallVideo();
   loadUpdate();
   loadDownloadCount();

@@ -213,3 +213,19 @@ footer.site{border-top:1px solid var(--line);margin-top:20px;background:rgba(10,
   .fx-team b{font-size:12px}
   .fx-centre{min-width:58px}.fx-centre strong{font-size:14px}
 }
+
+
+/* Subtle Christmas accent — shown only 22–26 Dec (Africa/Nairobi) by site.js. */
+.xmas-garland{height:9px;display:flex;justify-content:space-between;align-items:flex-start;padding:0 10px;overflow:hidden;background:linear-gradient(180deg,rgba(22,101,52,.34),transparent)}
+.xmas-garland i{width:6px;height:6px;flex:0 0 auto;border-radius:50%;margin-top:1px;box-shadow:0 0 8px currentColor;opacity:.92}
+.xmas-garland i:nth-child(5n+1){color:#facc15;background:#facc15}
+.xmas-garland i:nth-child(5n+2){color:#ef4444;background:#ef4444;transform:translateY(2px)}
+.xmas-garland i:nth-child(5n+3){color:#22c55e;background:#22c55e}
+.xmas-garland i:nth-child(5n+4){color:#38bdf8;background:#38bdf8;transform:translateY(2px)}
+.xmas-garland i:nth-child(5n){color:#f472b6;background:#f472b6}
+.xmas-banner{border-bottom:1px solid rgba(34,197,94,.28);background:radial-gradient(circle at 8% 20%,rgba(255,255,255,.2) 0 1px,transparent 1.6px),radial-gradient(circle at 18% 78%,rgba(255,255,255,.16) 0 1px,transparent 1.6px),radial-gradient(circle at 82% 24%,rgba(255,255,255,.18) 0 1px,transparent 1.6px),radial-gradient(circle at 93% 72%,rgba(255,255,255,.14) 0 1px,transparent 1.6px),linear-gradient(90deg,rgba(20,83,45,.42),rgba(127,29,29,.28),rgba(20,83,45,.42))}
+.xmas-banner .wrap{min-height:34px;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;font-size:13px;color:#dcfce7}
+.xmas-banner b{color:#fff;letter-spacing:.15px}
+.xmas-banner span{color:#bbf7d0}
+.xmas-tree{width:15px;height:17px;flex:0 0 auto}
+@media(max-width:640px){.xmas-banner .wrap{min-height:32px;font-size:12.5px;gap:6px}.xmas-banner span{display:none}.xmas-garland{padding:0 5px}.xmas-garland i{width:5px;height:5px}}
