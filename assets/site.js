@@ -152,6 +152,43 @@ async function loadSearch(q) {
   }
 }
 
+
+// Sports fixtures: real provider data via /api/sports (metadata only,
+// no stream sources). Logos/names/scores come from the provider; a
+// missing logo falls back to team initials, never a fake crest.
+function fixtureCard(m) {
+  const when = new Date(m.startTime);
+  const date = when.toLocaleDateString('en-GB', { timeZone: 'Africa/Nairobi', weekday: 'short', day: 'numeric', month: 'short' });
+  const time = when.toLocaleTimeString('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', hour12: false });
+  const team = t => `<span class="fx-team">${t.logo
+    ? `<img loading="lazy" src="${esc(t.logo)}" alt="" onerror="this.outerHTML='<span class=\\'fx-initials\\'>${esc((t.abbreviation || t.name).slice(0, 3).toUpperCase())}</span>'">`
+    : `<span class="fx-initials">${esc((t.abbreviation || t.name).slice(0, 3).toUpperCase())}</span>`}<b>${esc(t.name)}</b></span>`;
+  const centre = m.status === 'live'
+    ? `<span class="fx-live"><i></i>LIVE</span><strong>${esc(m.home.score ?? '–')} - ${esc(m.away.score ?? '–')}</strong>`
+    : m.status === 'finished'
+      ? `<span class="fx-ft">Full time</span><strong>${esc(m.home.score ?? '–')} - ${esc(m.away.score ?? '–')}</strong>`
+      : `<span class="fx-vs">VS</span><strong>${esc(time)} EAT</strong>`;
+  return `<article class="fixture${m.status === 'live' ? ' is-live' : ''}">
+    <header><span>${esc(m.league)}</span><time>${esc(date)}</time></header>
+    <div class="fx-main">${team(m.home)}<span class="fx-centre">${centre}</span>${team(m.away)}</div>
+  </article>`;
+}
+async function loadFixtures() {
+  const wrap = $('#fixtures'), status = $('#sports-status');
+  if (!wrap || !status) return;
+  try {
+    const r = await fetch('/api/sports'); const j = await r.json();
+    if (!j.success) throw new Error(j.error || 'failed');
+    const fixtures = j.data.fixtures || [];
+    if (!fixtures.length) { status.textContent = 'No fixtures listed right now — check again shortly.'; return; }
+    const live = fixtures.filter(m => m.status === 'live').length;
+    status.textContent = live ? `${live} live now · upcoming fixtures in East Africa Time` : 'Upcoming fixtures · East Africa Time';
+    wrap.innerHTML = fixtures.map(fixtureCard).join('');
+  } catch {
+    status.innerHTML = '<span class="err">Fixtures could not load right now. Please try again shortly.</span>';
+  }
+}
+
 // Real APK download count from the official GitHub releases (sum of .apk
 // asset download_count across releases). Hidden if the API is unreachable —
 // never a fake number.
@@ -212,6 +249,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadUpdate();
   loadDownloadCount();
   loadShots();
+  loadFixtures();
   const form = $('#search-form');
   if (form) {
     loadRails();
