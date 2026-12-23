@@ -118,9 +118,10 @@ export function parseTitle(v) {
   return { id, title, cover: img(v, 'cover', 'poster', 'thumbnail') || img(n, 'cover', 'poster'),
     year: (text(v.releaseDate) || text(n?.releaseDate)).slice(0, 4),
     rating: text(v.imdbRatingValue) || text(n?.imdbRatingValue),
-    description: text(v.description) || text(n?.description),
+    description: (text(v.description) || text(n?.description)).slice(0, 800),
     genre: Array.isArray(v.genre ?? n?.genre) ? (v.genre ?? n.genre).map(text).filter(Boolean).join(', ') : text(v.genre ?? n?.genre),
-    isSeries: st === '2' || st === '7', detailPath: text(v.detailPath) || text(n?.detailPath) };
+    isSeries: st === '2' || st === '7', detailPath: text(v.detailPath) || text(n?.detailPath),
+    appointmentDate: text(v.appointmentDate) || text(n?.appointmentDate) };
 }
 export function collectTitles(v, out = [], seen = new Set()) {
   if (Array.isArray(v)) v.forEach(c => collectTitles(c, out, seen));
@@ -130,6 +131,54 @@ export function collectTitles(v, out = [], seen = new Set()) {
     else Object.values(v).forEach(c => collectTitles(c, out, seen));
   }
   return out;
+}
+
+
+// ---- Home sections (metadata only: titles/posters/ratings/dates) ----
+const directTitles = v => {
+  if (!Array.isArray(v)) return [];
+  const seen = new Set(), out = [];
+  for (const i of v) { const t = i && typeof i === 'object' ? parseTitle(i) : null;
+    if (t && !seen.has(t.id)) { seen.add(t.id); out.push(t); } }
+  return out;
+};
+function parseHome(data) {
+  const hero = [], sections = [];
+  for (const item of Array.isArray(data?.operatingList) ? data.operatingList : []) {
+    if (!item || typeof item !== 'object') continue;
+    const type = text(item.type).toUpperCase();
+    if (type === 'BANNER') { hero.push(...directTitles(item.banner?.items).filter(t => !/premium|download|vip/i.test(t.title))); continue; }
+    if (type === 'SPORT_LIVE' || type === 'FILTER') continue;
+    const items = directTitles(item.subjects);
+    if (items.length >= (type === 'APPOINTMENT_LIST' ? 1 : 2))
+      sections.push({ title: text(item.title) || text(item.name) || 'More to watch', comingSoon: type === 'APPOINTMENT_LIST', items: items.slice(0, 24) });
+  }
+  if (!hero.length && !sections.length) {
+    const all = collectTitles(data);
+    if (all.length) sections.push({ title: 'Popular', comingSoon: false, items: all.slice(0, 24) });
+  }
+  return { hero: [...new Map(hero.map(t => [t.id, t])).values()].slice(0, 12), sections };
+}
+export async function home() {
+  const [b, l] = await Promise.allSettled([
+    bff('/wefeed-h5api-bff/home', undefined, { host: 'moviebox.ph' }),
+    legacy('/wefeed-h5-bff/web/home'),
+  ]);
+  const parts = [b, l].filter(r => r.status === 'fulfilled').map(r => parseHome(r.value))
+    .filter(d => d.hero.length || d.sections.length);
+  if (!parts.length) throw new Error('Catalogue home unavailable');
+  const hero = [...new Map(parts.flatMap(d => d.hero).map(t => [t.id, t])).values()].slice(0, 12);
+  const map = new Map();
+  for (const sec of parts.flatMap(d => d.sections)) {
+    const key = sec.title.trim().toLowerCase(), ex = map.get(key);
+    if (!ex) { map.set(key, { ...sec, items: [...sec.items] }); continue; }
+    const seen = new Set(ex.items.map(i => i.id));
+    for (const i of sec.items) if (!seen.has(i.id)) ex.items.push(i);
+    ex.items = ex.items.slice(0, 24); ex.comingSoon = ex.comingSoon || sec.comingSoon;
+  }
+  const secs = [...map.values()].filter(s2 => s2.items.length);
+  secs.sort((a, b) => Number(b.comingSoon) - Number(a.comingSoon));
+  return { source: 'direct-home', hero, sections: secs.slice(0, 12) };
 }
 
 // ---- Public catalog API: Cinemax primary, direct fallback ----

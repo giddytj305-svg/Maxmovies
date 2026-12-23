@@ -52,22 +52,103 @@ async function loadUpdate() {
   }
 }
 
-// Catalogue (preserved from the previous site: trending + search via /api).
-async function loadCatalogue(url, label) {
-  const grid = $('#grid'); if (!grid) return;
-  const status = $('#status'), h = $('#catalogue-title');
-  if (h) h.textContent = label;
-  status.textContent = 'Loading…'; grid.innerHTML = '';
+// Catalogue: metadata only (posters, titles, ratings, dates) via /api.
+// No stream or download sources are ever requested or shown here.
+const fmtDate = d => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(d || ''));
+  if (!m) return '';
+  return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+};
+function posterCard(t, comingSoon) {
+  const badge = comingSoon && t.appointmentDate ? fmtDate(t.appointmentDate)
+    : (t.rating ? '★ ' + t.rating : '');
+  const meta = [t.year, t.isSeries ? 'Series' : 'Movie'].filter(Boolean).join(' • ');
+  return `<a class="poster" href="/title/${encodeURIComponent(t.id)}" aria-label="${esc(t.title)}">
+    <span class="poster-img"><img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">${badge ? `<span class="badge${comingSoon ? ' soon' : ''}">${esc(badge)}</span>` : ''}</span>
+    <span class="poster-txt"><b>${esc(t.title)}</b><small>${esc(meta)}</small></span></a>`;
+}
+let catalogueRails = [], activeGenre = '';
+function renderRails() {
+  const wrap = $('#rails'); if (!wrap) return;
+  const match = t => !activeGenre || String(t.genre || '').toLowerCase().split(',').map(g => g.trim()).includes(activeGenre.toLowerCase());
+  wrap.innerHTML = catalogueRails.map(r => {
+    const items = r.items.filter(match).slice(0, 16);
+    if (items.length < 2) return '';
+    return `<div class="rail"><div class="rail-head"><h3>${esc(r.title)}</h3>${r.comingSoon ? '<span class="soon-tag">Coming soon</span>' : ''}</div>
+      <div class="rail-row">${items.map(t => posterCard(t, r.comingSoon)).join('')}</div></div>`;
+  }).join('') || '<p class="note">Nothing in this genre right now — try All.</p>';
+}
+function renderChips(all) {
+  const box = $('#genre-chips'); if (!box) return;
+  const counts = {};
+  all.forEach(t => String(t.genre || '').split(',').forEach(g => { g = g.trim(); if (g) counts[g] = (counts[g] || 0) + 1; }));
+  const genres = Object.entries(counts).filter(([, n]) => n >= 3).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([g]) => g);
+  if (!genres.length) { box.innerHTML = ''; return; }
+  box.innerHTML = ['', ...genres].map(g =>
+    `<button type="button" class="chip${g === activeGenre ? ' on' : ''}" data-genre="${esc(g)}">${esc(g || 'All')}</button>`).join('');
+  box.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+    activeGenre = c.dataset.genre; renderChips(all); renderRails();
+  }));
+}
+async function loadRails() {
+  const wrap = $('#rails'), status = $('#status'); if (!wrap) return;
+  const get = u => fetch(u).then(r => r.json()).then(j => { if (!j.success) throw new Error(j.error || 'failed'); return j.data; });
+  const [trend, home] = await Promise.allSettled([get('/api/trending'), get('/api/home')]);
+  const trending = trend.status === 'fulfilled' ? (trend.value.items || []) : [];
+  const sections = home.status === 'fulfilled' ? (home.value.sections || []) : [];
+  const hero = home.status === 'fulfilled' ? (home.value.hero || []) : [];
+  const uniq = arr => [...new Map(arr.map(t => [t.id, t])).values()];
+  const all = uniq([...trending, ...hero, ...sections.flatMap(s2 => s2.items)]);
+  if (!all.length) {
+    status.innerHTML = '<span class="err">Could not load the catalogue right now. Please try again shortly.</span>';
+    return;
+  }
+  const used = new Set(trending.map(t => t.id));
+  const popularSec = sections.filter(s2 => !s2.comingSoon).sort((a, b) => b.items.length - a.items.length)[0];
+  const popular = uniq([...hero, ...(popularSec ? popularSec.items : [])]).filter(t => !used.has(t.id));
+  popular.forEach(t => used.add(t.id));
+  const coming = uniq(sections.filter(s2 => s2.comingSoon).flatMap(s2 => s2.items))
+    .sort((a, b) => String(a.appointmentDate || '9999').localeCompare(String(b.appointmentDate || '9999')));
+  const topRated = all.filter(t => Number(t.rating) > 0)
+    .sort((a, b) => Number(b.rating) - Number(a.rating));
+  const topFresh = topRated.filter(t => !used.has(t.id));
+  catalogueRails = [
+    { title: 'Trending now', items: trending },
+    { title: 'Popular', items: popular.length >= 4 ? popular : uniq([...hero, ...sections.filter(s2 => !s2.comingSoon).flatMap(s2 => s2.items)]) },
+    { title: 'Coming soon', comingSoon: true, items: coming },
+    { title: 'Top rated', items: topFresh.length >= 4 ? topFresh : topRated },
+  ].filter(r => r.items.length >= 2);
+  status.textContent = 'Tap a title for details, then open it in the app.';
+  renderChips(all);
+  renderRails();
+}
+async function loadSearch(q) {
+  const grid = $('#grid'), status = $('#status'), h = $('#catalogue-title'), rails = $('#rails'), chips = $('#genre-chips');
+  if (!grid) return;
+  if (h) h.textContent = 'Results for “' + q + '”';
+  status.textContent = 'Searching…';
   try {
-    const r = await fetch(url); const j = await r.json();
+    const r = await fetch('/api/search?q=' + encodeURIComponent(q)); const j = await r.json();
     if (!j.success) throw new Error(j.error || 'failed');
     const items = j.data.items || [];
-    grid.innerHTML = items.map(t => `<a class="poster" href="/title/${encodeURIComponent(t.id)}">
-      <img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">
-      <div><b>${esc(t.title)}</b><small>${esc(t.year)}${t.rating ? ' • ★ ' + esc(t.rating) : ''}</small></div></a>`).join('');
-    status.textContent = items.length ? 'Tap a title to open it in the app.' : 'Nothing found — try another search.';
+    if (rails) rails.hidden = true;
+    if (chips) chips.hidden = true;
+    grid.hidden = false;
+    grid.innerHTML = items.map(t => posterCard(t, !!t.appointmentDate)).join('');
+    status.innerHTML = items.length
+      ? 'Tap a title for details. <button type="button" class="linklike" id="clear-search">Back to catalogue</button>'
+      : 'Nothing found — try another search. <button type="button" class="linklike" id="clear-search">Back to catalogue</button>';
+    const clear = $('#clear-search');
+    if (clear) clear.addEventListener('click', () => {
+      grid.hidden = true; grid.innerHTML = '';
+      if (rails) rails.hidden = false;
+      if (chips) chips.hidden = false;
+      if (h) h.textContent = 'Explore the catalogue';
+      $('#q').value = '';
+      status.textContent = 'Tap a title for details, then open it in the app.';
+    });
   } catch {
-    status.innerHTML = '<span class="err">Could not load the catalogue right now. Please try again shortly.</span>';
+    status.innerHTML = '<span class="err">Search could not load right now. Please try again shortly.</span>';
   }
 }
 
@@ -133,11 +214,11 @@ document.addEventListener('DOMContentLoaded', () => {
   loadShots();
   const form = $('#search-form');
   if (form) {
-    loadCatalogue('/api/trending', 'Trending now');
+    loadRails();
     form.addEventListener('submit', e => {
       e.preventDefault();
       const q = $('#q').value.trim();
-      if (q) loadCatalogue('/api/search?q=' + encodeURIComponent(q), 'Results for “' + q + '”');
+      if (q) loadSearch(q);
     });
   }
   $$('[data-year]').forEach(el => el.textContent = new Date().getFullYear());
