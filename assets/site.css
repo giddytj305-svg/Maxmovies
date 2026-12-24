@@ -104,7 +104,7 @@ details{background:var(--card);border:1px solid var(--line);border-radius:12px;p
 summary{cursor:pointer;font-weight:700;font-size:15px}
 details p{color:var(--dim);font-size:14.5px;margin:9px 0 2px}
 .dev{display:flex;gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:44px}
-.dev .avatar{display:grid;place-items:center;flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:linear-gradient(145deg,var(--blue),var(--blue2));font-size:22px;font-weight:900;color:#fff}
+.dev .avatar{flex:0 0 auto;width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:center 30%;background:linear-gradient(145deg,var(--blue),var(--blue2));border:2px solid rgba(47,140,255,.45)}
 .dev h3{margin:0 0 3px;font-size:16px}
 .dev p{color:var(--dim);font-size:14px;margin:0}
 main.page{max-width:760px;margin:0 auto;padding:40px 20px 52px}
