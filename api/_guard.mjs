@@ -1,7 +1,8 @@
 const hits=new Map();
 export function guard(req,res){
   const ip=(req.headers['x-forwarded-for']||'').split(',')[0].trim()||'unknown';
-  const now=Date.now(), win=60000, max=60;
+  if(req.method!=='GET'){res.setHeader('Allow','GET');res.status(405).json({success:false,error:'Method not allowed'});return false;}
+  const now=Date.now(), win=60000, max=30;
   const arr=(hits.get(ip)||[]).filter(t=>now-t<win); arr.push(now); hits.set(ip,arr);
   if(arr.length>max){res.status(429).json({success:false,error:'Too many requests, try again in a minute'});return false;}
   res.setHeader('Cache-Control','public, s-maxage=120, stale-while-revalidate=600');

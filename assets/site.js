@@ -6,6 +6,7 @@
 const MANIFEST_URL = 'https://raw.githubusercontent.com/giddytj305-svg/maxmovies-releases/main/maxmovies-update.json';
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
+const safeImg = u => { try { const x=new URL(String(u||'')); return x.protocol==='https:' ? x.href : ''; } catch { return ''; } };
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function fmtSize(v) {
@@ -64,7 +65,7 @@ function posterCard(t, comingSoon) {
     : (t.rating ? '★ ' + t.rating : '');
   const meta = [t.year, t.isSeries ? 'Series' : 'Movie'].filter(Boolean).join(' • ');
   return `<a class="poster" href="/title/${encodeURIComponent(t.id)}${comingSoon && t.appointmentDate ? '?soon=' + encodeURIComponent(t.appointmentDate.slice(0,10)) : ''}" aria-label="${esc(t.title)}">
-    <span class="poster-img"><img loading="lazy" src="${esc(t.cover)}" alt="" onerror="this.style.visibility='hidden'">${badge ? `<span class="badge${comingSoon ? ' soon' : ''}">${esc(badge)}</span>` : ''}</span>
+    <span class="poster-img"><img loading="lazy" src="${esc(safeImg(t.cover))}" alt="" onerror="this.style.visibility='hidden'">${badge ? `<span class="badge${comingSoon ? ' soon' : ''}">${esc(badge)}</span>` : ''}</span>
     <span class="poster-txt"><b>${esc(t.title)}</b><small>${esc(meta)}</small></span></a>`;
 }
 let catalogueRails = [], activeGenre = '';
@@ -161,7 +162,7 @@ function fixtureCard(m) {
   const date = when.toLocaleDateString('en-GB', { timeZone: 'Africa/Nairobi', weekday: 'short', day: 'numeric', month: 'short' });
   const time = when.toLocaleTimeString('en-GB', { timeZone: 'Africa/Nairobi', hour: '2-digit', minute: '2-digit', hour12: false });
   const team = t => `<span class="fx-team">${t.logo
-    ? `<img loading="lazy" src="${esc(t.logo)}" alt="" onerror="this.outerHTML='<span class=\\'fx-initials\\'>${esc((t.abbreviation || t.name).slice(0, 3).toUpperCase())}</span>'">`
+    ? `<img loading="lazy" src="${esc(safeImg(t.logo))}" alt="" onerror="this.outerHTML='<span class=\\'fx-initials\\'>${esc((t.abbreviation || t.name).slice(0, 3).toUpperCase())}</span>'">`
     : `<span class="fx-initials">${esc((t.abbreviation || t.name).slice(0, 3).toUpperCase())}</span>`}<b>${esc(t.name)}</b></span>`;
   const centre = m.status === 'live'
     ? `<span class="fx-live"><i></i>LIVE</span><strong>${esc(m.home.score ?? '–')} - ${esc(m.away.score ?? '–')}</strong>`

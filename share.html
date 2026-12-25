@@ -19,22 +19,4 @@ h1{font-size:21px;margin:12px 0 6px}p{color:#a9bcd6;line-height:1.55;font-size:1
 <a class="btn" id="open" href="#">Open in MaxMovies app</a>
 <a class="btn2" href="/download">Don’t have the app? Get it</a>
 <a class="btn2" href="/">Browse MaxMovies</a>
-</div><script>
-const p=new URLSearchParams(location.search);
-const type=p.get('type')==='drama'?'drama':'title';
-const id=(p.get('id')||'').slice(0,60);
-const deep='maxmovies://'+type+'/'+encodeURIComponent(id);
-document.getElementById('open').href=deep;
-if(type==='title'&&id){fetch('/api/detail?id='+encodeURIComponent(id)).then(r=>r.json()).then(j=>{
- const t=j?.data?.item; if(t){document.getElementById('title').textContent=t.title;
- document.title=t.title+' — MaxMovies';
- if(t.cover){const im=document.getElementById('cover');im.src=t.cover;im.style.display='block';}
- const meta=[t.year,t.rating?'★ '+t.rating:'',t.genre,t.isSeries?'Series':'Movie'].filter(Boolean).join(' • ');
- document.getElementById('meta').textContent=meta;
- if(t.description)document.getElementById('desc').textContent=t.description.slice(0,320);
- const seasons=(j.data.seasons||[]).length;
- document.getElementById('msg').textContent=((t.appointmentDate||p.get('soon'))?'Coming '+(t.appointmentDate||p.get('soon')).slice(0,10)+' — get notified in the app. ':'Watch '+(t.isSeries?'this series':'this movie')+' in the MaxMovies app.')+(seasons?' '+seasons+' season'+(seasons>1?'s':'')+' listed.':'');}
-}).catch(()=>{});}
-// Try to open the app once; if not installed the page stays as fallback.
-if(id&&/Android/i.test(navigator.userAgent)){setTimeout(()=>{location.href=deep;},600);}
-</script></body></html>
+</div><script src="/assets/share.js?v=20261225a"></script></body></html>
