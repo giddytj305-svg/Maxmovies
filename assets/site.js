@@ -190,23 +190,29 @@ async function loadFixtures() {
   }
 }
 
-// Real APK download count from the official GitHub releases (sum of .apk
-// asset download_count across releases). Hidden if the API is unreachable —
-// never a fake number.
+// Real APK download count via our own /api/downloads (server-side GitHub
+// fetch, CDN-cached) — browsers no longer hit GitHub's 60/hr unauthenticated
+// rate limit, which made the count disappear. Last real count is kept in
+// localStorage and shown if the endpoint is unreachable; the box only hides
+// when no real count has ever been seen. Never a fake number.
 async function loadDownloadCount() {
   const els = $$('[data-download-count]');
   if (!els.length) return;
+  const show = total => els.forEach(el => el.textContent = Number(total).toLocaleString('en-US'));
+  let cached = null;
+  try { cached = localStorage.getItem('maxmovies:downloadCount'); } catch {}
+  if (cached !== null && Number.isFinite(Number(cached))) show(cached);
   try {
-    const r = await fetch('https://api.github.com/repos/giddytj305-svg/maxmovies-releases/releases?per_page=100');
-    if (!r.ok) throw new Error('github ' + r.status);
-    const releases = await r.json();
-    if (!Array.isArray(releases)) throw new Error('unexpected');
-    let total = 0;
-    for (const rel of releases) for (const a of (rel.assets || []))
-      if (/\.apk$/i.test(a.name || '')) total += Number(a.download_count) || 0;
-    els.forEach(el => el.textContent = total.toLocaleString('en-US'));
+    const r = await fetch('/api/downloads');
+    if (!r.ok) throw new Error('downloads ' + r.status);
+    const j = await r.json();
+    const total = Number(j?.data?.total);
+    if (!j.success || !Number.isFinite(total)) throw new Error('unexpected');
+    show(total);
+    try { localStorage.setItem('maxmovies:downloadCount', String(total)); } catch {}
   } catch {
-    els.forEach(el => { const box = el.closest('[data-download-count-box]'); if (box) box.style.display = 'none'; });
+    if (cached === null)
+      els.forEach(el => { const box = el.closest('[data-download-count-box]'); if (box) box.style.display = 'none'; });
   }
 }
 
